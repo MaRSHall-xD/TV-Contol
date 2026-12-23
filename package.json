@@ -1,0 +1,14 @@
+{
+  "name": "tv-control",
+  "version": "1.0.0",
+  "description": "Full control and screen sharing for Google TV over ADB",
+  "main": "main.js",
+  "author": "Dz_MaRSHall_xD",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "45.8.2"
+  }
+}

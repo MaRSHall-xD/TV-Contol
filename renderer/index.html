@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; script-src 'self'">
+  <title>TV Control</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">▶</div>
+      <div>
+        <h1>TV Control</h1>
+        <p id="deviceLine">Google TV remote &amp; screen share</p>
+      </div>
+    </div>
+    <div class="conn">
+      <input id="ipInput" type="text" spellcheck="false" placeholder="192.168.1.12:5555" autocomplete="off">
+      <button id="btnConnect" class="btn primary">Connect</button>
+      <div class="status"><span id="statusDot" class="dot"></span><span id="statusText">Disconnected</span></div>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-page="remote">Remote</button>
+    <button class="tab" data-page="apps">Apps</button>
+    <button class="tab" data-page="mirror">TV → PC Mirror</button>
+    <button class="tab" data-page="cast">PC → TV Cast</button>
+    <button class="tab" data-page="tools">Tools</button>
+  </nav>
+
+  <main>
+    <!-- REMOTE -->
+    <section id="page-remote" class="page active">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Navigation</h2>
+          <div class="dpad">
+            <button class="rkey dp up" data-key="19" title="Up">▲</button>
+            <button class="rkey dp left" data-key="21" title="Left">◀</button>
+            <button class="rkey dp ok" data-key="23" title="OK">OK</button>
+            <button class="rkey dp right" data-key="22" title="Right">▶</button>
+            <button class="rkey dp down" data-key="20" title="Down">▼</button>
+          </div>
+          <div class="row center wrap">
+            <button class="rkey pill" data-key="3">⌂ Home</button>
+            <button class="rkey pill" data-key="4">↩ Back</button>
+            <button class="rkey pill" data-key="82">☰ Menu</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Power &amp; Volume</h2>
+          <div class="row wrap">
+            <button class="rkey pill danger" data-key="26">⏻ Power</button>
+            <button class="rkey pill" data-key="176">⚙ Settings</button>
+            <button class="rkey pill" data-key="178">TV Input</button>
+            <button class="rkey pill" data-key="224">Wake</button>
+          </div>
+          <div class="split">
+            <div>
+              <label>Volume</label>
+              <div class="row">
+                <button class="rkey sq" data-key="24" title="Volume up">＋</button>
+                <button class="rkey sq" data-key="164" title="Mute">🔇</button>
+                <button class="rkey sq" data-key="25" title="Volume down">－</button>
+              </div>
+            </div>
+            <div>
+              <label>Channel</label>
+              <div class="row">
+                <button class="rkey sq" data-key="166">CH +</button>
+                <button class="rkey sq" data-key="167">CH −</button>
+              </div>
+            </div>
+          </div>
+          <h2 class="mt">Media</h2>
+          <div class="row wrap">
+            <button class="rkey sq" data-key="88" title="Previous">⏮</button>
+            <button class="rkey sq" data-key="85" title="Play / Pause">⏯</button>
+            <button class="rkey sq" data-key="87" title="Next">⏭</button>
+            <button class="rkey sq" data-key="89" title="Rewind">⏪</button>
+            <button class="rkey sq" data-key="90" title="Fast forward">⏩</button>
+            <button class="rkey sq" data-key="165" title="Info">ℹ</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Text input</h2>
+        <div class="row">
+          <input id="textInput" class="grow" type="text" placeholder="Type text to send to the TV (ASCII)…" autocomplete="off">
+          <button id="btnSendText" class="btn primary">Send</button>
+        </div>
+        <label class="check"><input type="checkbox" id="kbRemote" checked> Use keyboard as remote on this tab (arrows, Enter, Backspace, Esc)</label>
+      </div>
+    </section>
+
+    <!-- APPS -->
+    <section id="page-apps" class="page">
+      <div class="card">
+        <div class="row between wrap">
+          <h2>Installed apps</h2>
+          <div class="row">
+            <input id="appSearch" type="text" placeholder="Filter packages…" autocomplete="off">
+            <button id="btnRefreshApps" class="btn ghost">Refresh</button>
+            <button id="btnInstallApk" class="btn primary">Install APK…</button>
+          </div>
+        </div>
+        <div id="appsList" class="app-list"><div class="empty">Connect to the TV to load apps.</div></div>
+      </div>
+    </section>
+
+    <!-- TV -> PC MIRROR -->
+    <section id="page-mirror" class="page">
+      <div class="grid-2">
+        <div class="card">
+          <h2>TV → PC mirror</h2>
+          <p class="hint">Opens a live scrcpy window showing the TV screen. Control it with your mouse and keyboard.</p>
+          <div class="form-grid">
+            <label>Max size
+              <select id="mirrorSize">
+                <option value="1920">1920</option>
+                <option value="1280" selected>1280</option>
+                <option value="1024">1024</option>
+                <option value="800">800</option>
+              </select>
+            </label>
+            <label>Bitrate
+              <select id="mirrorBitrate">
+                <option value="4">4 Mbps</option>
+                <option value="8" selected>8 Mbps</option>
+                <option value="12">12 Mbps</option>
+                <option value="20">20 Mbps</option>
+              </select>
+            </label>
+            <label>Max FPS
+              <select id="mirrorFps">
+                <option value="30" selected>30</option>
+                <option value="60">60</option>
+              </select>
+            </label>
+            <label class="check"><input type="checkbox" id="mirrorAudio"> Forward audio</label>
+          </div>
+          <div class="row">
+            <button id="btnMirrorStart" class="btn primary">Start Mirror</button>
+            <button id="btnMirrorStop" class="btn ghost" disabled>Stop Mirror</button>
+          </div>
+          <div id="mirrorStatus" class="status-line">Not running</div>
+        </div>
+
+        <div class="card">
+          <h2>Screenshot</h2>
+          <div class="row">
+            <button id="btnScreenshot" class="btn primary">Capture Screenshot</button>
+            <button id="btnSavePng" class="btn ghost" disabled>Save PNG…</button>
+          </div>
+          <div class="shot-wrap"><img id="shotImg" alt=""></div>
+          <div id="shotStatus" class="status-line"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PC -> TV CAST -->
+    <section id="page-cast" class="page">
+      <div class="card">
+        <h2>PC → TV cast</h2>
+        <p class="hint">Streams a screen or window from this PC to the TV's browser over your local Wi-Fi. Keep the TV and PC on the same network.</p>
+        <div class="grid-2">
+          <div>
+            <label>Source</label>
+            <div class="row">
+              <select id="castSource" class="grow"></select>
+              <button id="btnRefreshSources" class="btn ghost">Refresh</button>
+            </div>
+            <div class="form-grid">
+              <label>Width
+                <select id="castWidth">
+                  <option value="1920">1920</option>
+                  <option value="1280" selected>1280</option>
+                  <option value="960">960</option>
+                  <option value="640">640</option>
+                </select>
+              </label>
+              <label>FPS
+                <select id="castFps">
+                  <option value="5">5</option>
+                  <option value="10" selected>10</option>
+                  <option value="15">15</option>
+                </select>
+              </label>
+              <label>Quality
+                <select id="castQuality">
+                  <option value="0.5">Low</option>
+                  <option value="0.65" selected>Medium</option>
+                  <option value="0.8">High</option>
+                </select>
+              </label>
+            </div>
+            <div class="row wrap">
+              <button id="btnCastStart" class="btn primary">Start Cast</button>
+              <button id="btnCastStop" class="btn ghost" disabled>Stop Cast</button>
+              <button id="btnCastReopen" class="btn ghost" disabled>Reopen on TV</button>
+            </div>
+            <div id="castStatus" class="status-line">Not casting</div>
+          </div>
+          <div>
+            <label>Preview</label>
+            <div class="preview-wrap"><video id="castPreview" muted playsinline></video></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TOOLS -->
+    <section id="page-tools" class="page">
+      <div class="grid-2">
+        <div class="card">
+          <h2>Device info</h2>
+          <div id="infoGrid" class="info-grid"></div>
+          <div class="row"><button id="btnRefreshInfo" class="btn ghost">Refresh</button></div>
+        </div>
+        <div class="card">
+          <h2>Actions</h2>
+          <div class="stack">
+            <button id="btnPushFile" class="btn ghost">Send file to TV (/sdcard/Download)</button>
+            <button id="btnReboot" class="btn ghost">Reboot TV</button>
+            <button id="btnRecovery" class="btn ghost">Reboot to recovery</button>
+            <button id="btnDisconnect" class="btn ghost">Disconnect ADB</button>
+          </div>
+          <p class="hint mt">Rebooting will drop the ADB connection; reconnect after the TV restarts.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
